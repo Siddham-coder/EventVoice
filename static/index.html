@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventVoice — From live events to publish-ready stories</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Dark Navy Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">EV</div>
+        <div>
+          <div class="brand-name">EventVoice</div>
+          <div class="brand-tag">Conversational Newsroom</div>
+        </div>
+      </div>
+
+      <div class="active-event-pill" id="sidebarEventPill">
+        <span class="pill-label">Active Event</span>
+        <span class="pill-value" id="sidebarEventTitle">None selected</span>
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-view="dashboard">1. Dashboard</button>
+        <button class="nav-item" data-view="capture">2. Event Capture</button>
+        <button class="nav-item" data-view="wispr">3. Wispr Connection</button>
+        <button class="nav-item" data-view="intelligence">4. Event Intelligence</button>
+        <button class="nav-item" data-view="speakers">5. Speaker Analysis</button>
+        <button class="nav-item" data-view="timeline">6. Timeline</button>
+        <button class="nav-item" data-view="studio">7. News Studio</button>
+        <button class="nav-item" data-view="reports">8. Saved Reports</button>
+        <button class="nav-item" data-view="settings">9. Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="dot" id="sidebarWisprDot"></span>
+          <span id="sidebarWisprLabel">Wispr: Checking...</span>
+        </div>
+        <div class="status-row">
+          <span class="dot dot-muted" id="sidebarAiDot"></span>
+          <span id="sidebarAiLabel">AI: Checking...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- White Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-subtitle">From live events to publish-ready stories — powered by Wispr Flow Notetaker &amp; MCP</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="select-wrap">
+            <span>Workspace:</span>
+            <select id="globalEventSelect"></select>
+          </label>
+          <button class="btn btn-primary" id="btnQuickNewEvent">+ New Event</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden"></div>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Current Event</div>
+              <div class="metric-value sm" id="dashEventTitle">No event selected</div>
+              <div class="metric-sub" id="dashEventMeta">Create an event workspace to begin</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Wispr MCP Status</div>
+              <div class="metric-value sm" id="dashWisprStatus">Wispr not connected</div>
+              <div class="metric-sub" id="dashWisprSub">Connect via OAuth in Wispr Connection</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Recording Status</div>
+              <div class="metric-value sm" id="dashRecordingStatus">Waiting for recording</div>
+              <div class="metric-sub" id="dashConsentSub">Consent not confirmed</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Transcript Status</div>
+              <div class="metric-value sm" id="dashTranscriptStatus">Not retrieved</div>
+              <div class="metric-sub" id="dashTranscriptSub">0 words</div>
+            </div>
+          </div>
+
+          <div class="metrics-grid three-col">
+            <div class="metric-card">
+              <div class="metric-label">Speakers Detected</div>
+              <div class="metric-value" id="dashSpeakersCount">0</div>
+              <div class="metric-sub">From Wispr speaker labels</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Timeline Entries</div>
+              <div class="metric-value" id="dashTimelineCount">0</div>
+              <div class="metric-sub">Chronological programme blocks</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Generated Reports</div>
+              <div class="metric-value" id="dashReportsCount">0</div>
+              <div class="metric-sub">Saved news articles &amp; scripts</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Newsroom Pipeline Progress</h2>
+            </div>
+            <div class="pipeline-steps" id="dashPipeline"></div>
+            <div class="action-bar mt-16">
+              <button class="btn btn-primary" data-jump="capture">Open Event Capture</button>
+              <button class="btn btn-secondary" data-jump="wispr">Configure Wispr MCP</button>
+              <button class="btn btn-secondary" data-jump="intelligence">View Intelligence</button>
+              <button class="btn btn-secondary" data-jump="studio">Open News Studio</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. EVENT CAPTURE -->
+        <section class="view" id="view-capture">
+          <div class="two-col-grid">
+            <!-- Create Event Workspace -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Step 1 — Event Workspace</h2>
+              </div>
+              <form id="createEventForm" class="form-grid">
+                <label>Event Title *
+                  <input type="text" id="evTitle" required placeholder="Annual Prize Distribution Ceremony" />
+                </label>
+                <label>Event Category *
+                  <input type="text" id="evCategory" required placeholder="Educational / College Event" />
+                </label>
+                <label>Venue *
+                  <input type="text" id="evVenue" required placeholder="College Auditorium" />
+                </label>
+                <label>Organising Institution *
+                  <input type="text" id="evInstitution" required placeholder="ABC College" />
+                </label>
+                <label>Date *
+                  <input type="date" id="evDate" required />
+                </label>
+                <label>Output Language
+                  <select id="evLanguage">
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi (requires LLM key)</option>
+                    <option value="Marathi">Marathi (requires LLM key)</option>
+                  </select>
+                </label>
+                <label class="full-span">Description (Optional)
+                  <textarea id="evDescription" rows="2" placeholder="Annual academic and co-curricular awards ceremony..."></textarea>
+                </label>
+                <label class="checkbox-row full-span">
+                  <input type="checkbox" id="evConsent" />
+                  <span><strong>Recording Consent Reminder:</strong> Confirm attendees/organisers have been informed that the event is being recorded for journalistic reporting.</span>
+                </label>
+                <div class="full-span action-bar">
+                  <button type="submit" class="btn btn-primary">Create Event Workspace</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Wispr Flow Notetaker Instructions & Honest Status -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Step 2 — Record with Wispr Flow Notetaker</h2>
+                <span class="badge" id="captureStatusBadge">Waiting for recording</span>
+              </div>
+
+              <div class="alert alert-info">
+                <strong>In-Person Recording via Desktop App:</strong> Wispr MCP is read-only and cannot start or stop Notetaker. Use the Wispr Flow desktop app to record continuous live audio (not Caps Lock dictation).
+              </div>
+
+              <ol class="instruction-list">
+                <li>Open <strong>Wispr Flow</strong> on your computer.</li>
+                <li>Open <strong>Notetaker</strong> inside Wispr Flow.</li>
+                <li>Select <strong>New note / Start Notetaker</strong> (works for in-person &amp; unscheduled events; no Google Meet required).</li>
+                <li>Start the in-person recording before the programme begins.</li>
+                <li>Keep the laptop microphone and audio capture working throughout the event.</li>
+                <li>Stop recording after the event finishes and wait for Wispr to finish processing.</li>
+              </ol>
+
+              <div class="action-bar mt-12">
+                <button class="btn btn-primary" id="btnLaunchWisprDesktop">Open Wispr Flow Desktop</button>
+                <a class="btn btn-secondary" href="wispr-flow://" id="linkWisprProtocol">Launch via wispr-flow://</a>
+              </div>
+              <p class="muted-note" id="desktopEnvNote">Checking local desktop integration...</p>
+
+              <div class="divider"></div>
+              <div class="consent-box">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="activeEventConsentToggle" />
+                  <span>Recording consent confirmed for active event</span>
+                </label>
+                <div class="action-bar mt-8">
+                  <button class="btn btn-sm btn-secondary" id="btnMarkWaiting">Mark Waiting for Recording</button>
+                  <button class="btn btn-sm btn-secondary" id="btnMarkRecCompleted">Mark Recording Completed</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Retrieve Completed Recording & Transcript via Wispr MCP -->
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <h2>Step 4 — Retrieve Transcript from Wispr Flow MCP</h2>
+            </div>
+            <div class="search-bar">
+              <input type="text" id="wisprSearchQuery" placeholder="Search Wispr Notetaker recordings by event title..." />
+              <input type="date" id="wisprSearchDate" />
+              <button class="btn btn-primary" id="btnSearchWispr">Search Wispr Recordings</button>
+            </div>
+            <div id="wisprSearchResults" class="results-list mt-12">
+              <p class="muted-note">Connect Wispr Flow in the Wispr Connection tab, then search for your Notetaker recording above.</p>
+            </div>
+          </div>
+
+          <!-- Preserved Original Transcript Viewer -->
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <h2>Saved Event Transcript (Preserved Original)</h2>
+              <button class="btn btn-primary" id="btnAnalyzeFromCapture">Analyze Transcript &rarr;</button>
+            </div>
+            <div id="transcriptMetaBar" class="muted-note mb-8">No transcript saved for the selected event yet.</div>
+            <div id="transcriptViewer" class="transcript-box">Transcript segments with speaker labels and timestamps will appear here once retrieved from Wispr.</div>
+          </div>
+
+          <!-- Clearly Labelled Demo & Fallback Panel -->
+          <div class="panel panel-muted mt-20">
+            <div class="panel-header">
+              <h2>Offline Demo Sample &amp; Optional Fallback Import</h2>
+              <span class="badge badge-warn">Not live Wispr MCP</span>
+            </div>
+            <p class="muted-note">
+              If live Wispr OAuth is unavailable during hackathon testing, load the clearly labelled sample recording of the Annual Prize Distribution Ceremony, or upload/paste a fallback transcript.
+            </p>
+            <div class="action-bar mt-8">
+              <button class="btn btn-secondary" id="btnLoadSampleTranscript">Load Sample Ceremony Recording (Demo Mode)</button>
+            </div>
+            <details class="mt-12">
+              <summary class="details-toggle">Manual Fallback Transcript Import / File Upload</summary>
+              <div class="two-col-grid mt-12">
+                <form id="manualImportForm" class="form-grid">
+                  <label class="full-span">Recording Title
+                    <input type="text" id="manualTitle" placeholder="Auditorium Recording Backup" required />
+                  </label>
+                  <label class="full-span">Transcript Text
+                    <textarea id="manualText" rows="5" required placeholder="[00:00:10] Speaker 1: Welcome everyone..."></textarea>
+                  </label>
+                  <button type="submit" class="btn btn-secondary">Import Fallback Transcript</button>
+                </form>
+                <form id="uploadFileForm" class="form-grid">
+                  <label class="full-span">Recording Title
+                    <input type="text" id="uploadTitle" placeholder="Uploaded Transcript" />
+                  </label>
+                  <label class="full-span">Upload .txt / .md / .json / .srt
+                    <input type="file" id="uploadFileInput" accept=".txt,.md,.json,.srt" required />
+                  </label>
+                  <button type="submit" class="btn btn-secondary">Upload Transcript File</button>
+                </form>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- 3. WISPR CONNECTION -->
+        <section class="view" id="view-wispr">
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Official Wispr Flow Remote MCP Server</h2>
+                <span class="badge" id="wisprConnBadge">Checking...</span>
+              </div>
+              <p class="muted-note">
+                EventVoice uses Wispr Flow's official read-only remote MCP server via Streamable HTTP and browser OAuth 2.1 (PKCE). Tokens are encrypted server-side and never exposed to frontend JavaScript.
+              </p>
+              <form id="wisprConfigForm" class="form-grid mt-12">
+                <label class="full-span">Remote MCP Server URL (no trailing slash)
+                  <input type="url" id="wisprServerUrl" value="https://api.wisprflow.ai/connect/mcp" required />
+                </label>
+                <div class="full-span action-bar">
+                  <button type="submit" class="btn btn-secondary">Save Server URL</button>
+                  <button type="button" class="btn btn-primary" id="btnConnectWispr">Connect Wispr (OAuth)</button>
+                  <button type="button" class="btn btn-secondary" id="btnTestWispr">Test Connection &amp; Discover Tools</button>
+                  <button type="button" class="btn btn-danger" id="btnDisconnectWispr">Disconnect</button>
+                </div>
+              </form>
+
+              <div id="wisprAuthPromptBox" class="alert alert-info hidden mt-12">
+                <div><strong>Browser Authorization Required:</strong> Complete sign-in in the Wispr Flow window, or click below:</div>
+                <div class="mt-8">
+                  <a id="wisprAuthLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Wispr OAuth Sign-In</a>
+                </div>
+              </div>
+
+              <div id="wisprConnDetails" class="kv-list mt-16"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Discovered MCP Tools &amp; Input Schemas</h2>
+                <button class="btn btn-sm btn-secondary" id="btnRefreshTools">Refresh</button>
+              </div>
+              <p class="muted-note">
+                Tools are inspected dynamically from <code>session.list_tools()</code>—EventVoice never invents undocumented endpoints or parameter names.
+              </p>
+              <div id="wisprToolsList" class="tools-list mt-12">
+                <p class="muted-note">Connect Wispr Flow to inspect available Notetaker tools and schemas.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. EVENT INTELLIGENCE -->
+        <section class="view" id="view-intelligence">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Event Intelligence &amp; Verification</h2>
+                <p class="muted-note" id="intelModeNote">Run analysis on the saved event transcript to extract structured facts, announcements, achievements, quotes, and entities.</p>
+              </div>
+              <button class="btn btn-primary" id="btnRunAnalysis">Run / Refresh Analysis</button>
+            </div>
+            <div id="intelVerificationFlags" class="mt-12"></div>
+            <div id="intelContent" class="intel-grid mt-16">
+              <p class="muted-note">No intelligence generated for this event yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SPEAKER ANALYSIS -->
+        <section class="view" id="view-speakers">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Speaker Analysis &amp; Attribution</h2>
+                <p class="muted-note">Uses Wispr's speaker labels without guessing identities from voice. Reporters can manually verify and rename speakers below.</p>
+              </div>
+            </div>
+            <div id="speakersList" class="speakers-grid mt-16">
+              <p class="muted-note">Analyse an event transcript to inspect speaker contributions.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. TIMELINE -->
+        <section class="view" id="view-timeline">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Chronological Event Timeline</h2>
+                <p class="muted-note">Sequential reconstruction grounded in transcript excerpts. Timestamps are never invented when missing.</p>
+              </div>
+            </div>
+            <div id="timelineContainer" class="mt-16">
+              <p class="muted-note">Analyse an event transcript to generate the chronological timeline.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. NEWS STUDIO & EDITORIAL WORKSPACE -->
+        <section class="view" id="view-studio">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>One-Click News Generation Studio</h2>
+              <label class="select-wrap">
+                <span>Output Language:</span>
+                <select id="studioLanguage">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Marathi">Marathi</option>
+                </select>
+              </label>
+            </div>
+            <div class="action-bar mt-12">
+              <button class="btn btn-primary" data-gen-format="full_article">Full Newspaper Article</button>
+              <button class="btn btn-primary" data-gen-format="short_news">Short News (~60 Words)</button>
+              <button class="btn btn-secondary" data-gen-format="bulletin_script">News Bulletin Script</button>
+              <button class="btn btn-secondary" data-gen-format="chronological_report">Chronological Event Report</button>
+              <button class="btn btn-secondary" data-gen-format="social_post">Social Media Post</button>
+            </div>
+          </div>
+
+          <div class="studio-split mt-20">
+            <!-- Editor Pane -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Editorial Workspace</h2>
+                <div class="editor-badges">
+                  <span class="badge" id="editorWordCount">0 words</span>
+                  <span class="badge" id="editorGenMode">No article loaded</span>
+                </div>
+              </div>
+
+              <div class="form-grid mt-12">
+                <label class="full-span">Headline
+                  <input type="text" id="editHeadline" placeholder="Generate or select an article to edit..." />
+                </label>
+                <label>Subheadline
+                  <input type="text" id="editSubheadline" placeholder="Subheadline" />
+                </label>
+                <label>Dateline
+                  <input type="text" id="editDateline" placeholder="VENUE, DATE" />
+                </label>
+                <label class="full-span">Article Body
+                  <textarea id="editContent" rows="14" placeholder="Generated news article will appear here for editing..."></textarea>
+                </label>
+                <label>Editorial Approval Status
+                  <select id="editStatus">
+                    <option value="Draft">Draft</option>
+                    <option value="Needs verification">Needs verification</option>
+                    <option value="Approved for publication">Approved for publication</option>
+                  </select>
+                </label>
+                <label>Translate Target
+                  <div class="inline-row">
+                    <select id="translateTargetLang">
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Marathi">Marathi</option>
+                    </select>
+                    <button class="btn btn-sm btn-secondary" id="btnTranslateArticle">Translate</button>
+                  </div>
+                </label>
+              </div>
+
+              <div class="action-bar mt-16">
+                <button class="btn btn-primary" id="btnSaveArticle">Save Article</button>
+                <button class="btn btn-secondary" id="btnRegenHeadline">Regenerate Headline</button>
+                <button class="btn btn-secondary" id="btnRegenArticle">Regenerate Article</button>
+                <button class="btn btn-secondary" id="btnShortenArticle">Shorten</button>
+                <button class="btn btn-secondary" id="btnExpandArticle">Expand</button>
+                <button class="btn btn-secondary" id="btnCopyArticle">Copy</button>
+                <button class="btn btn-secondary" id="btnExportTxt">Download TXT</button>
+                <button class="btn btn-secondary" id="btnExportPdf">Export PDF</button>
+              </div>
+            </div>
+
+            <!-- Evidence Inspector Pane -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Transcript Evidence Inspector</h2>
+              </div>
+              <p class="muted-note">Every generated claim is traceable to the original event recording transcript.</p>
+              <div id="evidenceInspectorList" class="evidence-list mt-12">
+                <p class="muted-note">Generate or open an article to inspect supporting transcript excerpts.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SAVED REPORTS -->
+        <section class="view" id="view-reports">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Saved News Reports</h2>
+              <button class="btn btn-secondary btn-sm" id="btnRefreshReports">Refresh</button>
+            </div>
+            <div id="savedReportsList" class="reports-list mt-16">
+              <p class="muted-note">No saved reports yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>System &amp; AI Provider Settings</h2>
+            </div>
+            <div id="settingsSummary" class="kv-list mt-12"></div>
+            <div class="alert alert-info mt-16">
+              <strong>Security &amp; Privacy:</strong> OAuth tokens and LLM API keys are stored strictly on the server (<code>.env</code> and encrypted SQLite storage) and are never sent to browser JavaScript. Original retrieved transcripts are preserved unmodified.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

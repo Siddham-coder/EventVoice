@@ -1,0 +1,21 @@
+services:
+  eventvoice:
+    build: .
+    container_name: eventvoice-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_PATH=/app/data/eventvoice.db
+      - DATA_DIR=/app/data
+      - UPLOADS_DIR=/app/uploads
+      - WISPR_MCP_SERVER_URL=${WISPR_MCP_SERVER_URL:-https://api.wisprflow.ai/connect/mcp}
+      - WISPR_OAUTH_REDIRECT_URI=${WISPR_OAUTH_REDIRECT_URI:-http://localhost:8000/api/wispr/oauth/callback}
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
